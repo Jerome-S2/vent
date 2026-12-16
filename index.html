@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
 <style>
 /* 레이아웃: 하늘 한 화면. 가운데 말풍선이 곧 입력칸, 아래에 날리기 버튼 하나. */
 :root{
@@ -50,7 +50,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 .bubble::after{content:"";position:absolute;left:56px;bottom:-17px;width:28px;height:28px;background:var(--bubble);
   border:solid var(--bubble-edge);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg);border-radius:0 0 6px 0}
 .bubble textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;resize:none;outline:0;
-  padding:22px 26px;border-radius:31px;font-family:var(--font-hand);font-size:1.6rem;line-height:1.35;color:#1f3442}
+  padding:22px 26px;border-radius:31px;font-family:var(--font-hand);font-size:var(--hand-size,1.6rem);line-height:1.35;color:#1f3442}
 .bubble textarea::placeholder{color:#8a99a3}
 .bubble:focus-within{box-shadow:6px 8px 0 rgba(0,0,0,.14),0 0 0 4px var(--accent)}
 .bubble.nudge{animation:nudge .35s}
@@ -68,7 +68,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 #fly:hover{transform:translate(-1px,-1px);box-shadow:5px 6px 0 rgba(0,0,0,.18)}
 #fly:active{transform:translate(3px,4px);box-shadow:1px 1px 0 rgba(0,0,0,.18)}
 #fly:disabled{opacity:.55;cursor:default}
-#fly:focus-visible,#sound:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#fly:focus-visible,#sound:focus-visible,#font:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .hint{font-size:.85rem;color:var(--muted);min-height:1.2em;text-align:center}
 </style>
   <div class="actions">
@@ -78,12 +78,25 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 </main>
 
 <style>
-footer{display:flex;justify-content:flex-end;padding:0 20px 16px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px 16px}
+.fontpick{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+#font{font:inherit;color:var(--muted);background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:5px 10px;cursor:pointer}
+#font option{color:#1f3442;background:#fffef9}
 #sound{font:inherit;font-size:.85rem;color:var(--muted);background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:5px 14px;cursor:pointer}
 .bit{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:9}
 .ring{position:fixed;left:0;top:0;border:3px solid var(--ink);border-radius:50%;pointer-events:none;z-index:9}
 </style>
-<footer><button id="sound" type="button" aria-pressed="true">소리 켜짐</button></footer>
+<footer>
+  <label class="fontpick" for="font">글씨체
+    <select id="font">
+      <option value="gaegu">손글씨 (개구)</option>
+      <option value="pen">펜글씨 (나눔펜)</option>
+      <option value="dodum">돋움 (고운돋움)</option>
+      <option value="myeongjo">명조 (나눔명조)</option>
+      <option value="system">기기 기본 글꼴</option>
+    </select>
+  </label>
+  <button id="sound" type="button" aria-pressed="true">소리 켜짐</button></footer>
 
 <script>
 (function(){
@@ -105,6 +118,13 @@ footer{display:flex;justify-content:flex-end;padding:0 20px 16px}
   function showSound(){soundBtn.textContent=soundOn?'소리 켜짐':'소리 꺼짐';soundBtn.setAttribute('aria-pressed',soundOn)}
   showSound();
   soundBtn.addEventListener('click',function(){soundOn=!soundOn;save('gripe-sound',soundOn?'on':'off');showSound()});
+
+  var fontSel=document.getElementById('font');
+  var FONTS={gaegu:['"Gaegu"','1.6rem'],pen:['"Nanum Pen Script"','1.85rem'],dodum:['"Gowun Dodum"','1.25rem'],myeongjo:['"Nanum Myeongjo"','1.25rem'],system:['system-ui','1.25rem']};
+  function setFont(k){if(!FONTS[k])k='gaegu';var s=document.documentElement.style;
+    s.setProperty('--font-hand',FONTS[k][0]+',"Apple SD Gothic Neo","Malgun Gothic",sans-serif');s.setProperty('--hand-size',FONTS[k][1]);fontSel.value=k}
+  setFont(load('gripe-font')||'gaegu');
+  fontSel.addEventListener('change',function(){setFont(fontSel.value);save('gripe-font',fontSel.value)});
 
   function schedulePop(delay){
     if(!soundOn)return;
