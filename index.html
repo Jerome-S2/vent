@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불만 날리기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9cc7de">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 하늘 한 화면. 가운데 말풍선이 곧 입력칸, 아래에 날리기 버튼 하나. */
+:root{
+  --sky-top:#9cc7de; --sky-bottom:#eaf3f1; --ink:#1f3442; --muted:#4d6675;
+  --bubble:#fffef9; --bubble-edge:#1f3442; --accent:#ffcf4a; --accent-ink:#2b2205;
+  --font-hand:"Gaegu","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-ui:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --sky-top:#0f1d33; --sky-bottom:#2a4460; --ink:#eaf2f7; --muted:#a9bccb;
+  --bubble:#f4f1e6; --bubble-edge:#0a1422; --accent:#ffcf4a; --accent-ink:#2b2205;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --sky-top:#0f1d33; --sky-bottom:#2a4460; --ink:#eaf2f7; --muted:#a9bccb;
+  --bubble:#f4f1e6; --bubble-edge:#0a1422; --accent:#ffcf4a; --accent-ink:#2b2205;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky-top),var(--sky-bottom)) fixed var(--sky-bottom);color:var(--ink);
+  font-family:var(--font-ui);display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 20px 0}
+h1{font-family:var(--font-hand);font-weight:700;font-size:1.9rem;margin:0;letter-spacing:.01em}
+.count{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<header>
+  <h1>불만 날리기</h1>
+  
+</header>
+
+<style>
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:16px 20px 12px}
+.bubble{position:relative;width:min(100%,520px);height:min(46vh,300px);min-height:170px;background:var(--bubble);
+  border:3px solid var(--bubble-edge);border-radius:34px;box-shadow:6px 8px 0 rgba(0,0,0,.14);z-index:5;will-change:transform,opacity}
+.bubble::after{content:"";position:absolute;left:56px;bottom:-17px;width:28px;height:28px;background:var(--bubble);
+  border:solid var(--bubble-edge);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg);border-radius:0 0 6px 0}
+.bubble textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;resize:none;outline:0;
+  padding:22px 26px;border-radius:31px;font-family:var(--font-hand);font-size:1.6rem;line-height:1.35;color:#1f3442}
+.bubble textarea::placeholder{color:#8a99a3}
+.bubble:focus-within{box-shadow:6px 8px 0 rgba(0,0,0,.14),0 0 0 4px var(--accent)}
+.bubble.nudge{animation:nudge .35s}
+@keyframes nudge{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+</style>
+<main>
+  <div class="bubble" id="bubble">
+    <textarea id="gripe" aria-label="불만 적기" maxlength="600"></textarea>
+  </div>
+
+<style>
+.actions{display:flex;flex-direction:column;align-items:center;gap:10px}
+#fly{font-family:var(--font-ui);font-size:1.15rem;color:var(--accent-ink);background:var(--accent);border:3px solid var(--bubble-edge);
+  border-radius:999px;padding:13px 46px;cursor:pointer;box-shadow:4px 5px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+#fly:hover{transform:translate(-1px,-1px);box-shadow:5px 6px 0 rgba(0,0,0,.18)}
+#fly:active{transform:translate(3px,4px);box-shadow:1px 1px 0 rgba(0,0,0,.18)}
+#fly:disabled{opacity:.55;cursor:default}
+#fly:focus-visible,#sound:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hint{font-size:.85rem;color:var(--muted);min-height:1.2em;text-align:center}
+</style>
+  <div class="actions">
+    <button id="fly" type="button">날리기</button>
+    <div class="hint" id="hint">적은 내용은 어디에도 저장되지 않아요.</div>
+  </div>
+</main>
+
+<style>
+footer{display:flex;justify-content:flex-end;padding:0 20px 16px}
+#sound{font:inherit;font-size:.85rem;color:var(--muted);background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:5px 14px;cursor:pointer}
+.bit{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:9}
+.ring{position:fixed;left:0;top:0;border:3px solid var(--ink);border-radius:50%;pointer-events:none;z-index:9}
+</style>
+<footer><button id="sound" type="button" aria-pressed="true">소리 켜짐</button></footer>
+
+<script>
+(function(){
+  var bubble=document.getElementById('bubble'), ta=document.getElementById('gripe'),
+      btn=document.getElementById('fly'), hint=document.getElementById('hint'),
+      soundBtn=document.getElementById('sound');
+  var HINT='적은 내용은 어디에도 저장되지 않아요.';
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy=false, audio=null, soundOn=true;
+
+  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  
+  
+  
+
+  soundOn=load('gripe-sound')!=='off';
+  function showSound(){soundBtn.textContent=soundOn?'소리 켜짐':'소리 꺼짐';soundBtn.setAttribute('aria-pressed',soundOn)}
+  showSound();
+  soundBtn.addEventListener('click',function(){soundOn=!soundOn;save('gripe-sound',soundOn?'on':'off');showSound()});
+
+  function schedulePop(delay){
+    if(!soundOn)return;
+    try{
+      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended')audio.resume();
+      var t=audio.currentTime+delay, o=audio.createOscillator(), g=audio.createGain();
+      o.type='triangle';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(110,t+.09);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.13);
+      o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15);
+    }catch(e){}
+  }
+
+  function burst(x,y){
+    var colors=['var(--accent)','var(--bubble)','var(--ink)'];
+    var ring=document.createElement('div');ring.className='ring';document.body.appendChild(ring);
+    ring.animate([{transform:'translate('+(x-8)+'px,'+(y-8)+'px) scale(1)',width:'16px',height:'16px',opacity:.9},
+                  {transform:'translate('+(x-8)+'px,'+(y-8)+'px) scale(6)',width:'16px',height:'16px',opacity:0}],
+                 {duration:420,easing:'ease-out'}).onfinish=function(){ring.remove()};
+    for(var i=0;i<16;i++){(function(i){
+      var b=document.createElement('div');b.className='bit';
+      var s=5+Math.random()*7, a=(i/16)*Math.PI*2+Math.random()*.4, r=45+Math.random()*70;
+      b.style.width=b.style.height=s+'px';b.style.background=colors[i%3];
+      document.body.appendChild(b);
+      b.animate([{transform:'translate('+(x-s/2)+'px,'+(y-s/2)+'px) scale(1)',opacity:1},
+                 {transform:'translate('+(x-s/2+Math.cos(a)*r)+'px,'+(y-s/2+Math.sin(a)*r+18)+'px) scale(.3)',opacity:0}],
+                {duration:520+Math.random()*260,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=function(){b.remove()};
+    })(i)}
+  }
+
+  function reset(){
+    ta.value='';ta.dispatchEvent(new Event('input',{bubbles:true}));
+    ta.readOnly=false;btn.disabled=false;busy=false;
+    bubble.animate([{transform:'translateY(26px) scale(.92)',opacity:0},{transform:'none',opacity:1}],
+                   {duration:reduce?1:380,easing:'cubic-bezier(.2,.9,.3,1.2)'});
+    hint.textContent='후련하죠? 더 있으면 또 적어요.';
+    if(matchMedia('(hover:hover)').matches)ta.focus();
+  }
+
+  function fly(){
+    if(busy)return;
+    if(!ta.value.trim()){
+      hint.textContent='먼저 말풍선에 불만을 적어 주세요.';
+      bubble.classList.remove('nudge');void bubble.offsetWidth;bubble.classList.add('nudge');
+      ta.focus();return;
+    }
+    busy=true;btn.disabled=true;ta.readOnly=true;ta.blur();
+    hint.textContent='멀리멀리…';
+    var dur=reduce?350:2300;
+    schedulePop(dur/1000);
+    var r=bubble.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dy=Math.max(70,innerHeight*.14)-cy, dx=innerWidth*.5-cx;
+    var frames=reduce?[{opacity:1},{opacity:0}]:[
+      {transform:'translate(0,0) scale(1) rotate(0deg)',offset:0},
+      {transform:'translate('+(dx+14)+'px,'+dy*.35+'px) scale(.62) rotate(2.5deg)',offset:.3},
+      {transform:'translate('+(dx-12)+'px,'+dy*.72+'px) scale(.34) rotate(-2.5deg)',offset:.65},
+      {transform:'translate('+(dx+5)+'px,'+dy+'px) scale(.15) rotate(1deg)',offset:1}];
+    var flight=bubble.animate(frames,{duration:dur,easing:'cubic-bezier(.35,.05,.45,1)',fill:'forwards'});
+    flight.onfinish=function(){
+      var px=reduce?cx:cx+dx+5, py=reduce?cy:cy+dy;
+      var pop=bubble.animate(reduce?[{opacity:0},{opacity:0}]:
+        [{transform:'translate('+(dx+5)+'px,'+dy+'px) scale(.15)',opacity:1},
+         {transform:'translate('+(dx+5)+'px,'+dy+'px) scale(.27)',opacity:0}],
+        {duration:110,easing:'ease-out',fill:'forwards'});
+      pop.onfinish=function(){
+        if(!reduce)burst(px,py);
+        
+        hint.textContent='팡!';
+        setTimeout(function(){flight.cancel();pop.cancel();reset()},reduce?200:650);
+      };
+    };
+  }
+
+  btn.addEventListener('click',fly);
+  ta.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();fly()}});
+  ta.addEventListener('input',function(){if(!busy&&hint.textContent!==HINT&&ta.value)hint.textContent=HINT});
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
