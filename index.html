@@ -73,7 +73,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 </style>
   <div class="actions">
     <button id="fly" type="button">날리기</button>
-    <div class="hint" id="hint">적은 내용은 어디에도 저장되지 않아요.</div>
+    <div class="hint" id="hint">가감없이 적어봐요.</div>
   </div>
 </main>
 
@@ -103,7 +103,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
   var bubble=document.getElementById('bubble'), ta=document.getElementById('gripe'),
       btn=document.getElementById('fly'), hint=document.getElementById('hint'),
       soundBtn=document.getElementById('sound');
-  var HINT='적은 내용은 어디에도 저장되지 않아요.';
+  var HINT='가감없이 적어봐요.';
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var busy=false, audio=null, soundOn=true;
 
@@ -160,7 +160,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
     ta.readOnly=false;btn.disabled=false;busy=false;
     bubble.animate([{transform:'translateY(26px) scale(.92)',opacity:0},{transform:'none',opacity:1}],
                    {duration:reduce?1:380,easing:'cubic-bezier(.2,.9,.3,1.2)'});
-    hint.textContent='후련하죠? 더 있으면 또 적어요.';
+    hint.textContent='후련하죠? 필요하면 또 날려봐요!';
     if(matchMedia('(hover:hover)').matches)ta.focus();
   }
 
@@ -199,7 +199,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
   }
 
   btn.addEventListener('click',fly);
-  ta.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();fly()}});
+  ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fly()}});
   ta.addEventListener('input',function(){if(!busy&&hint.textContent!==HINT&&ta.value)hint.textContent=HINT});
 })();
 </script>
